@@ -1,3 +1,22 @@
+// 初期設定
+let ADS_ADDRESS = 0x48
+let ADS_WAIT = 400
+let requestedSpeed = 100
+let currentSpeed = 0
+let totalSum = 0
+let sampleCount = 0
+let writeBuf = pins.createBuffer(3)
+writeBuf[0] = 0x01
+writeBuf[1] = 0xC3
+writeBuf[2] = 0xC3
+let pointerBuf = pins.createBuffer(1)
+pointerBuf[0] = 0x00
+let configPointer = pins.createBuffer(1)
+configPointer[0] = 0x01
+
+serial.redirectToUSB()
+serial.setBaudRate(BaudRate.BaudRate115200)
+
 // 指定チャンネルのアナログ値を取得
 function readADS(channel: number) {
     writeBuf[1] = 0xC3 | (channel << 4)
@@ -43,25 +62,6 @@ input.onButtonPressed(Button.B, function () {
 input.onButtonPressed(Button.AB, function () {
     requestedSpeed = 250
 })
-
-// 初期設定
-let ADS_ADDRESS = 0x48
-let ADS_WAIT = 400
-let requestedSpeed = 100
-let currentSpeed = 0
-let totalSum = 0
-let sampleCount = 0
-let writeBuf = pins.createBuffer(3)
-writeBuf[0] = 0x01
-writeBuf[1] = 0xC3
-writeBuf[2] = 0xC3
-let pointerBuf = pins.createBuffer(1)
-pointerBuf[0] = 0x00
-let configPointer = pins.createBuffer(1)
-configPointer[0] = 0x01
-
-serial.redirectToUSB()
-serial.setBaudRate(BaudRate.BaudRate115200)
 
 // メインループ
 basic.forever(function () {
