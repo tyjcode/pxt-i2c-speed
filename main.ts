@@ -1,52 +1,12 @@
 // 初期設定
-let ADS_ADDRESS = 0x48
-let ADS_WAIT = 400
 let requestedSpeed = 100
 let currentSpeed = 0
 let totalSum = 0
 let sampleCount = 0
-let writeBuf = pins.createBuffer(3)
-writeBuf[0] = 0x01
-writeBuf[1] = 0xC3
-writeBuf[2] = 0xC3
-let pointerBuf = pins.createBuffer(1)
-pointerBuf[0] = 0x00
-let configPointer = pins.createBuffer(1)
-configPointer[0] = 0x01
 
+ads1015.setAddress(72)
 serial.redirectToUSB()
 serial.setBaudRate(BaudRate.BaudRate115200)
-
-// 指定チャンネルのアナログ値を取得
-function readADS(channel: number) {
-    writeBuf[1] = 0xC3 | (channel << 4)
-    if (pins.i2cWriteBuffer(ADS_ADDRESS, writeBuf, false) != 0) {
-        return -9999
-    }
-
-    let start = input.runningTimeMicros()
-    if (pins.i2cWriteBuffer(ADS_ADDRESS, pointerBuf, false) != 0) {
-        return -9999
-    }
-    let wait = ADS_WAIT - (input.runningTimeMicros() - start)
-    if (wait > 0) {
-        control.waitMicros(wait)
-    }
-
-    return pins.i2cReadNumber(
-        ADS_ADDRESS, NumberFormat.Int16BE, false
-    ) >> 4
-}
-
-// 最後に設定したA3のレジスタを確認（時間測定の対象外）
-function checkConfig() {
-    if (pins.i2cWriteBuffer(ADS_ADDRESS, configPointer, false) != 0) {
-        return false
-    }
-    return pins.i2cReadNumber(
-        ADS_ADDRESS, NumberFormat.UInt16BE, false
-    ) == 0xF3C3
-}
 
 // A：100kHz
 input.onButtonPressed(Button.A, function () {
@@ -63,9 +23,8 @@ input.onButtonPressed(Button.AB, function () {
     requestedSpeed = 250
 })
 
-// メインループ
-basic.forever(function () {
-    // 通信していないときだけ速度を変更
+// I2C通信速度を変更
+function changeSpeed(): boolean {
     if (requestedSpeed != currentSpeed) {
         let speed = requestedSpeed
         let result = i2cSpeed.setFrequency(speed)
@@ -73,32 +32,31 @@ basic.forever(function () {
             serial.writeLine("SPEED ERROR=" + result)
             requestedSpeed = 100
             currentSpeed = 0
-            basic.pause(500)
-            return
+            return false
         }
         currentSpeed = speed
         totalSum = 0
         sampleCount = 0
         serial.writeLine("I2C=" + currentSpeed + "kHz")
     }
+    return true
+}
 
+// 4チャンネルの取得時間を測定
+function measureDirect(): boolean {
     let t0 = input.runningTimeMicros()
-    let a0 = readADS(0)
+    let a0 = ads1015.read(0)
     let t1 = input.runningTimeMicros()
-    let a1 = readADS(1)
+    let a1 = ads1015.read(1)
     let t2 = input.runningTimeMicros()
-    let a2 = readADS(2)
+    let a2 = ads1015.read(2)
     let t3 = input.runningTimeMicros()
-    let a3 = readADS(3)
+    let a3 = ads1015.read(3)
     let t4 = input.runningTimeMicros()
 
-    // 通信異常時は100kHzに戻す
-    if (a0 == -9999 || a1 == -9999 || a2 == -9999 || a3 == -9999 || !checkConfig()) {
-        serial.writeLine("I2C ERROR at " + currentSpeed + "kHz")
-        requestedSpeed = 100
-        currentSpeed = 0
-        basic.pause(500)
-        return
+    // 設定確認は計測区間外
+    if (a0 == -9999 || a1 == -9999 || a2 == -9999 || a3 == -9999 || !ads1015.checkConfig(3)) {
+        return false
     }
 
     let total = t4 - t0
@@ -114,6 +72,20 @@ basic.forever(function () {
         serial.writeLine("I2C=" + currentSpeed + ",AVG10=" + Math.round(totalSum / sampleCount) + "us")
         totalSum = 0
         sampleCount = 0
+    }
+    return true
+}
+
+// メインループ
+basic.forever(function () {
+    if (!changeSpeed()) {
+        basic.pause(500)
+        return
+    }
+    if (!measureDirect()) {
+        serial.writeLine("I2C ERROR at " + currentSpeed + "kHz")
+        requestedSpeed = 100
+        currentSpeed = 0
     }
     basic.pause(500)
 })

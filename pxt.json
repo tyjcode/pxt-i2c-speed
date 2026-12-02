@@ -1,14 +1,15 @@
 {
     "name": "pxt-i2c-speed",
-    "version": "0.0.2",
-    "description": "Set the external I2C bus speed on micro:bit V2",
+    "version": "0.1.0",
+    "description": "External I2C speed and fast ADS1015 analog input for micro:bit V2",
     "dependencies": {
         "core": "*"
     },
     "files": [
         "README.md",
         "i2c-speed.cpp",
-        "i2c-speed.ts"
+        "i2c-speed.ts",
+        "ads1015.ts"
     ],
     "testFiles": [
         "main.ts"
