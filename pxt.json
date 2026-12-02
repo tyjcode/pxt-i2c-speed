@@ -1,0 +1,11 @@
+{
+    "name": "pxt-i2c-speed",
+    "version": "0.0.1",
+    "description": "Set the external I2C bus speed on micro:bit V2",
+    "dependencies": { "core": "*" },
+    "files": ["README.md", "i2c-speed.cpp", "shims.d.ts"],
+    "testFiles": ["main.ts"],
+    "public": true,
+    "supportedTargets": ["microbit"],
+    "preferredEditor": "tsprj"
+}
