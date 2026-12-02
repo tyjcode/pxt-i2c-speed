@@ -9,6 +9,13 @@ namespace ads1015 {
     let configPointer = pins.createBuffer(1)
     configPointer[0] = 0x01
 
+    // I2Cアドレスを設定（戻り値なし）
+    //% blockId=ads1015_fast_set_i2c_address block="Set ADS1015 address %value"
+    //% value.min=72 value.max=75 value.defl=72 weight=75
+    export function setI2CAddress(value: number): void {
+        setAddress(value)
+    }
+
     // I2Cアドレスを設定
     //% blockId=ads1015_fast_set_address block="ADS1015 address %value"
     //% value.min=72 value.max=75 value.defl=72 weight=70

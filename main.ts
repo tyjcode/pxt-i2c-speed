@@ -4,7 +4,7 @@ let currentSpeed = 0
 let totalSum = 0
 let sampleCount = 0
 
-ads1015.setAddress(72)
+ads1015.setI2CAddress(72)
 serial.redirectToUSB()
 serial.setBaudRate(BaudRate.BaudRate115200)
 

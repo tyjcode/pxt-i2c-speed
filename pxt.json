@@ -1,6 +1,6 @@
 {
     "name": "pxt-i2c-speed",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "External I2C speed and fast ADS1015 analog input for micro:bit V2",
     "dependencies": {
         "core": "*"
